@@ -1,15 +1,24 @@
 import os
 import secrets
 import threading
+import time
+from collections import deque
 from datetime import timedelta
-from flask import Flask, request, jsonify, session
+from functools import wraps
+from typing import Optional
+from flask import Flask, request, jsonify, session, redirect, url_for
 from dotenv import load_dotenv
-from azure.identity import InteractiveBrowserCredential
+from werkzeug.middleware.proxy_fix import ProxyFix
+from azure.identity import ClientSecretCredential, InteractiveBrowserCredential
 from azure.ai.projects import AIProjectClient
 
-from init_db import BASE_DIR, DATA_DIR
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+from init_db import DATA_DIR, get_db_path
 from database import (
     ensure_initialized,
+    get_connection,
     create_conversation,
     get_conversation,
     list_conversations,
@@ -23,13 +32,26 @@ from agent_tools import execute_tool_call
 
 MAX_TOOL_ITERATIONS = 5
 
-load_dotenv(os.path.join(BASE_DIR, ".env"))
 
+def is_production_env() -> bool:
+    """Determina si la aplicacion se ejecuta en entorno de produccion (ej. Railway)."""
+    env_name = (os.environ.get("APP_ENV") or os.environ.get("RAILWAY_ENVIRONMENT") or "").strip().lower()
+    if env_name == "production":
+        return True
+    if os.environ.get("RAILWAY_PROJECT_ID") or os.environ.get("RAILWAY_SERVICE_ID"):
+        return True
+    return False
+
+
+IS_PRODUCTION = is_production_env()
 SECRET_KEY_PATH = os.path.join(DATA_DIR, ".flask_secret")
 
 
 def load_or_create_secret_key() -> str:
-    """Carga una clave de firma persistente fuera de static/ o la crea una sola vez."""
+    """Carga una clave de firma persistente dentro del volumen de datos o la crea una sola vez."""
+    env_secret = (os.environ.get("FLASK_SECRET_KEY") or "").strip()
+    if env_secret:
+        return env_secret
     os.makedirs(DATA_DIR, exist_ok=True)
     if os.path.exists(SECRET_KEY_PATH):
         with open(SECRET_KEY_PATH, "r", encoding="utf-8") as fh:
@@ -42,16 +64,47 @@ def load_or_create_secret_key() -> str:
     return key
 
 
-ensure_initialized()
+def create_azure_credential():
+    """Usa ClientSecretCredential en produccion e InteractiveBrowserCredential en local."""
+    if IS_PRODUCTION:
+        tenant_id = (os.environ.get("AZURE_TENANT_ID") or "").strip()
+        client_id = (os.environ.get("AZURE_CLIENT_ID") or "").strip()
+        client_secret = (os.environ.get("AZURE_CLIENT_SECRET") or "").strip()
+        missing = [
+            name
+            for name, val in (
+                ("AZURE_TENANT_ID", tenant_id),
+                ("AZURE_CLIENT_ID", client_id),
+                ("AZURE_CLIENT_SECRET", client_secret),
+            )
+            if not val
+        ]
+        if missing:
+            raise RuntimeError(
+                f"Faltan variables requeridas para autenticacion en produccion: {', '.join(missing)}"
+            )
+        return ClientSecretCredential(
+            tenant_id=tenant_id,
+            client_id=client_id,
+            client_secret=client_secret,
+        )
+    return InteractiveBrowserCredential()
+
+
+ensure_initialized(get_db_path())
 
 app = Flask(__name__, static_folder=os.path.join(BASE_DIR, "static"))
+if IS_PRODUCTION:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 app.config["SECRET_KEY"] = load_or_create_secret_key()
 app.config["SESSION_COOKIE_NAME"] = "empresoft_sid"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = IS_PRODUCTION
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 
-credential = InteractiveBrowserCredential()
+credential = create_azure_credential()
 
 project = AIProjectClient(
     endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
@@ -66,6 +119,98 @@ AGENTS = {
 
 _conv_locks_guard = threading.Lock()
 _conv_locks = {}
+
+_rate_limit_guard = threading.Lock()
+_rate_buckets = {}
+_session_query_counts = {}
+
+
+def _get_int_env(name: str, default: int) -> int:
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        val = int(raw)
+        return val if val > 0 else default
+    except ValueError:
+        return default
+
+
+RATE_LIMIT_PER_MINUTE = _get_int_env("RATE_LIMIT_PER_MINUTE", 12)
+RATE_LIMIT_PER_HOUR = _get_int_env("RATE_LIMIT_PER_HOUR", 60)
+MAX_QUERIES_PER_SESSION = _get_int_env("MAX_QUERIES_PER_SESSION", 40)
+LOGIN_MAX_ATTEMPTS_15M = 10
+
+
+def _get_demo_access_code() -> str:
+    return (os.environ.get("DEMO_ACCESS_CODE") or "").strip()
+
+
+def _is_demo_auth_enabled() -> bool:
+    return bool(_get_demo_access_code()) or IS_PRODUCTION
+
+
+def _get_client_ip() -> str:
+    forwarded = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    return forwarded or (request.remote_addr or "unknown")
+
+
+def _consume_window_limit(bucket_key: str, max_requests: int, window_seconds: int) -> bool:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _rate_limit_guard:
+        dq = _rate_buckets.get(bucket_key)
+        if dq is None:
+            dq = deque()
+            _rate_buckets[bucket_key] = dq
+        while dq and dq[0] <= cutoff:
+            dq.popleft()
+        if len(dq) >= max_requests:
+            return False
+        dq.append(now)
+        return True
+
+
+def _check_chat_rate_limit(sid: str) -> Optional[str]:
+    ip = _get_client_ip()
+    if not _consume_window_limit(f"chat:min:sid:{sid}", RATE_LIMIT_PER_MINUTE, 60):
+        return "Has alcanzado el limite de consultas por minuto. Espera un momento e intenta nuevamente."
+    if not _consume_window_limit(f"chat:min:ip:{ip}", RATE_LIMIT_PER_MINUTE * 2, 60):
+        return "Se detectaron demasiadas consultas desde esta conexion. Espera un minuto."
+    if not _consume_window_limit(f"chat:hr:sid:{sid}", RATE_LIMIT_PER_HOUR, 3600):
+        return "Has alcanzado el limite horario de consultas de demostracion."
+    with _rate_limit_guard:
+        count = _session_query_counts.get(sid, 0)
+        if count >= MAX_QUERIES_PER_SESSION:
+            return "Has alcanzado el limite de consultas permitido para esta sesion de demostracion."
+        _session_query_counts[sid] = count + 1
+    return None
+
+
+def require_demo_auth(is_api: bool = True):
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            if not _is_demo_auth_enabled():
+                return fn(*args, **kwargs)
+
+            demo_code = _get_demo_access_code()
+            if not demo_code:
+                msg = "Acceso de demostracion no configurado en el servidor."
+                return (jsonify({"error": msg}), 503) if is_api else (msg, 503)
+
+            if session.get("demo_authenticated") is True:
+                return fn(*args, **kwargs)
+
+            if is_api:
+                return jsonify({
+                    "error": "Se requiere codigo de acceso de demostracion.",
+                    "auth_required": True,
+                }), 401
+            return redirect(url_for("login_page", next=request.path))
+
+        return wrapper
+    return decorator
 
 
 def _get_conv_lock(conv_id: str) -> threading.Lock:
@@ -108,18 +253,76 @@ def _is_foundry_not_found_error(exc: Exception) -> bool:
     return "not found" in msg or "does not exist" in msg or "no such conversation" in msg
 
 
+@app.get("/health")
+def health():
+    try:
+        conn = get_connection(get_db_path())
+        try:
+            conn.execute("SELECT 1").fetchone()
+        finally:
+            conn.close()
+        return jsonify({"status": "ok", "database": "ok"}), 200
+    except Exception:
+        app.logger.exception("Error en verificacion de salud")
+        return jsonify({"status": "error", "database": "unavailable"}), 503
+
+
+@app.get("/login")
+def login_page():
+    if not _is_demo_auth_enabled() or session.get("demo_authenticated") is True:
+        return redirect(url_for("asistencia"))
+    return app.send_static_file("login.html")
+
+
+@app.post("/api/auth/login")
+def api_login():
+    if not _is_demo_auth_enabled():
+        return jsonify({"ok": True}), 200
+
+    demo_code = _get_demo_access_code()
+    if not demo_code:
+        return jsonify({"error": "Acceso de demostracion no configurado en el servidor."}), 503
+
+    ip = _get_client_ip()
+    if not _consume_window_limit(f"login:ip:{ip}", LOGIN_MAX_ATTEMPTS_15M, 900):
+        return jsonify({
+            "error": "Demasiados intentos de acceso. Espera unos minutos e intenta nuevamente."
+        }), 429
+
+    data = request.get_json(silent=True) or {}
+    provided = data.get("access_code")
+    if not isinstance(provided, str) or not provided.strip():
+        return jsonify({"error": "Ingresa el codigo de acceso."}), 400
+
+    if not secrets.compare_digest(provided.strip(), demo_code):
+        return jsonify({"error": "Codigo de acceso incorrecto."}), 401
+
+    session["demo_authenticated"] = True
+    session.permanent = True
+    get_or_create_session_id()
+    return jsonify({"ok": True}), 200
+
+
+@app.post("/api/auth/logout")
+def api_logout():
+    session.clear()
+    return jsonify({"ok": True}), 200
+
+
 @app.get("/")
 def inicio():
     return app.send_static_file("index.html")
 
 
 @app.get("/asistencia")
+@require_demo_auth(is_api=False)
 def asistencia():
     get_or_create_session_id()
     return app.send_static_file("chat.html")
 
 
 @app.get("/api/agents")
+@require_demo_auth(is_api=True)
 def agentes():
     return jsonify([
         {
@@ -136,6 +339,7 @@ def agentes():
 
 
 @app.get("/api/conversations")
+@require_demo_auth(is_api=True)
 def listar_conversaciones():
     sid = get_or_create_session_id()
     agent_key = request.args.get("agent")
@@ -149,6 +353,7 @@ def listar_conversaciones():
 
 
 @app.post("/api/conversations")
+@require_demo_auth(is_api=True)
 def crear_conversacion():
     sid = get_or_create_session_id()
     data = request.get_json(silent=True) or {}
@@ -163,6 +368,7 @@ def crear_conversacion():
 
 
 @app.get("/api/conversations/<conv_id>")
+@require_demo_auth(is_api=True)
 def obtener_conversacion(conv_id: str):
     sid = get_or_create_session_id()
     conv = get_conversation(conv_id, sesion_id=sid)
@@ -184,13 +390,15 @@ def obtener_conversacion(conv_id: str):
 
 
 @app.post("/api/session/end")
+@require_demo_auth(is_api=True)
 def finalizar_sesion():
-    session.clear()
+    session.pop("sid", None)
     print("[EMPRESOFT] Sesion local finalizada en el navegador.")
     return jsonify({"ok": True})
 
 
 @app.post("/api/chat")
+@require_demo_auth(is_api=True)
 def chat():
     sid = get_or_create_session_id()
     data = request.get_json(silent=True)
@@ -220,6 +428,10 @@ def chat():
         }), 400
 
     message_clean = message.strip()
+
+    rate_limit_error = _check_chat_rate_limit(sid)
+    if rate_limit_error:
+        return jsonify({"error": rate_limit_error}), 429
 
     if conv_id is not None:
         if not isinstance(conv_id, str) or not conv_id.strip():
@@ -374,14 +586,19 @@ def chat():
 
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000"))
+    host = os.environ.get(
+        "HOST",
+        "0.0.0.0" if (IS_PRODUCTION or os.environ.get("PORT")) else "127.0.0.1",
+    )
     print("=" * 60)
     print("EMPRESOFT PERU S.A.C.")
     print("CENTRO DE ASISTENCIA EMPRESARIAL")
-    print("Servidor: http://127.0.0.1:5000")
+    print(f"Servidor: http://{host}:{port}")
     print("=" * 60)
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host=host,
+        port=port,
         debug=False,
     )

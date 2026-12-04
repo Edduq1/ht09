@@ -1,9 +1,28 @@
 import os
 import sqlite3
+from typing import Optional
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "empresoft.db")
+if load_dotenv is not None:
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+DEFAULT_DATA_DIR = os.path.join(BASE_DIR, "data")
+DEFAULT_DB_PATH = os.path.join(DEFAULT_DATA_DIR, "empresoft.db")
+
+
+def get_db_path() -> str:
+    """Devuelve la ruta SQLite respetando DATABASE_PATH o el valor local por defecto."""
+    env_path = (os.environ.get("DATABASE_PATH") or "").strip()
+    return env_path if env_path else DEFAULT_DB_PATH
+
+
+DB_PATH = get_db_path()
+DATA_DIR = os.path.dirname(os.path.abspath(DB_PATH))
 
 VALID_PRODUCT_STATES = ("Activo", "Inactivo")
 
@@ -139,10 +158,11 @@ INITIAL_PRODUCTS = [
 ]
 
 
-def init_db(db_path: str = DB_PATH) -> str:
+def init_db(db_path: Optional[str] = None) -> str:
     """Inicializa de forma idempotente las tablas y carga registros iniciales si las tablas están vacías."""
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path, timeout=15.0)
+    resolved_path = db_path or get_db_path()
+    os.makedirs(os.path.dirname(os.path.abspath(resolved_path)), exist_ok=True)
+    conn = sqlite3.connect(resolved_path, timeout=15.0)
     try:
         conn.execute("PRAGMA journal_mode = WAL;")
         conn.execute("PRAGMA busy_timeout = 5000;")
@@ -177,7 +197,7 @@ def init_db(db_path: str = DB_PATH) -> str:
         conn.commit()
     finally:
         conn.close()
-    return db_path
+    return resolved_path
 
 
 if __name__ == "__main__":

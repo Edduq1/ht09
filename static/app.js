@@ -324,11 +324,19 @@
      4. CLIENTE DE API FLASK
      ======================================================================== */
   const AssistantClient = {
+    handleUnauthorized(response) {
+      if (response && response.status === 401) {
+        window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname + window.location.search);
+        throw new Error("Se requiere iniciar sesión de demostración.");
+      }
+    },
+
     async fetchAgents() {
       const response = await fetch("/api/agents", {
         method: "GET",
         headers: { Accept: "application/json" }
       });
+      this.handleUnauthorized(response);
       if (!response.ok) {
         throw new Error("No se pudo obtener la lista de asistentes.");
       }
@@ -340,6 +348,7 @@
         method: "GET",
         headers: { Accept: "application/json" }
       });
+      this.handleUnauthorized(response);
       if (!response.ok) {
         throw new Error("No se pudo recuperar el historial de conversaciones.");
       }
@@ -356,6 +365,7 @@
         },
         body: JSON.stringify({ agent: agentId })
       });
+      this.handleUnauthorized(response);
       const data = await response.json();
       if (!response.ok || !data.conversation) {
         throw new Error(data.error || "No se pudo crear una nueva conversación.");
@@ -393,6 +403,7 @@
         body: JSON.stringify(body),
         signal: signal
       });
+      this.handleUnauthorized(response);
 
       let payload = null;
       try {

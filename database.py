@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from init_db import DB_PATH, init_db
+from init_db import DB_PATH, get_db_path, init_db
 
 
 def utc_now_iso() -> str:
@@ -13,10 +13,11 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
+def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
     """Abre una conexión SQLite configurada para integridad referencial y concurrencia."""
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path, timeout=15.0, check_same_thread=False)
+    resolved_path = db_path or get_db_path()
+    os.makedirs(os.path.dirname(os.path.abspath(resolved_path)), exist_ok=True)
+    conn = sqlite3.connect(resolved_path, timeout=15.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA busy_timeout = 5000;")
@@ -24,7 +25,7 @@ def get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
 
 
 @contextmanager
-def transaction(db_path: str = DB_PATH):
+def transaction(db_path: Optional[str] = None):
     """Context manager transaccional con commit/rollback automático."""
     conn = get_connection(db_path)
     try:
@@ -282,7 +283,7 @@ def get_messages(
         conn.close()
 
 
-def ensure_initialized(db_path: str = DB_PATH) -> None:
+def ensure_initialized(db_path: Optional[str] = None) -> str:
     """Asegura que la base de datos esté inicializada."""
-    init_db(db_path)
+    return init_db(db_path)
 

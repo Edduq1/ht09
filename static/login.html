@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso al Centro de Asistencia — EMPRESOFT PERU S.A.C.</title>
+  <meta name="description" content="Acceso de demostración al Centro de Asistencia Empresarial de EMPRESOFT PERU S.A.C.">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("empresoft-theme") || "system";
+        var resolved = pref;
+        if (pref === "system") {
+          resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = resolved === "dark" ? "dark" : "light";
+        document.documentElement.dataset.themePreference = pref;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+  <header class="chat-header">
+    <div class="chat-header__left">
+      <a href="/" class="brand-mark" aria-label="EMPRESOFT PERU S.A.C. Inicio">
+        <span class="brand-mark__name">EMPRESOFT</span>
+        <span class="brand-mark__legal">PERU S.A.C.</span>
+      </a>
+      <span class="chat-header__divider" aria-hidden="true"></span>
+      <span class="chat-header__title">Centro de asistencia empresarial</span>
+    </div>
+
+    <div class="chat-header__actions">
+      <div class="theme-switcher" role="group" aria-label="Selector de apariencia">
+        <button type="button" class="theme-btn" data-theme-option="light" aria-pressed="false" title="Tema claro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span class="theme-btn__label">Claro</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="dark" aria-pressed="false" title="Tema oscuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="theme-btn__label">Oscuro</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="system" aria-pressed="true" title="Apariencia del sistema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span class="theme-btn__label">Sistema</span>
+        </button>
+      </div>
+
+      <a href="/" class="btn btn--secondary btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Volver al inicio</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <span class="eyebrow">Demostración académica</span>
+      <h1 class="login-card__title" id="loginTitle">Acceso al centro de asistencia</h1>
+      <p class="login-card__desc">
+        Ingresa el código de acceso autorizado para utilizar los asistentes de Recursos Humanos y Soporte Técnico.
+      </p>
+
+      <div class="chat-error login-error" id="loginError" role="alert" hidden>
+        <span id="loginErrorText"></span>
+      </div>
+
+      <form class="login-form" id="loginForm" novalidate>
+        <div class="login-field">
+          <label for="accessCodeInput" class="login-label">Código de acceso</label>
+          <input
+            type="password"
+            id="accessCodeInput"
+            name="access_code"
+            class="login-input"
+            autocomplete="current-password"
+            placeholder="Ingresa el código de demostración"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn--primary login-submit" id="loginSubmitBtn">
+          Ingresar al centro de asistencia
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.getElementById("loginForm");
+      var input = document.getElementById("accessCodeInput");
+      var submitBtn = document.getElementById("loginSubmitBtn");
+      var errorBox = document.getElementById("loginError");
+      var errorText = document.getElementById("loginErrorText");
+
+      if (!form) return;
+
+      var params = new URLSearchParams(window.location.search);
+      var nextUrl = params.get("next") || "/asistencia";
+      if (!nextUrl.startsWith("/") || nextUrl.startsWith("//")) {
+        nextUrl = "/asistencia";
+      }
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        errorBox.hidden = true;
+        errorText.textContent = "";
+
+        var code = (input.value || "").trim();
+        if (!code) {
+          errorText.textContent = "Ingresa el código de acceso.";
+          errorBox.hidden = false;
+          input.focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        try {
+          var resp = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({ access_code: code })
+          });
+          var data = await resp.json().catch(function () { return {}; });
+          if (!resp.ok) {
+            errorText.textContent = data.error || "Código de acceso incorrecto.";
+            errorBox.hidden = false;
+            input.focus();
+            return;
+          }
+          window.location.href = nextUrl;
+        } catch (err) {
+          errorText.textContent = "No se pudo validar el acceso. Intenta nuevamente.";
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
