@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none" role="img" aria-label="Composición editorial de sistemas empresariales EMPRESOFT">
+  <!-- Fondo base cálido -->
+  <rect width="640" height="520" rx="6" fill="#E8DFD2" fill-opacity="0.45"/>
+
+  <!-- Retícula arquitectónica suiza -->
+  <line x1="40" y1="64" x2="600" y2="64" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="40" y1="260" x2="600" y2="260" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="40" y1="456" x2="600" y2="456" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="220" y1="40" x2="220" y2="480" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="440" y1="40" x2="440" y2="480" stroke="#D9D6CD" stroke-width="1"/>
+
+  <!-- Bloque principal Verde Bosque (Núcleo ERP) -->
+  <rect x="64" y="96" width="260" height="296" rx="4" fill="#243D35"/>
+  <line x1="88" y1="142" x2="300" y2="142" stroke="#426052" stroke-width="1"/>
+  <text x="88" y="126" fill="#E8DFD2" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.8">NÚCLEO OPERATIVO</text>
+
+  <!-- Barras de arquitectura modular -->
+  <rect x="88" y="166" width="144" height="14" rx="2" fill="#426052"/>
+  <rect x="88" y="192" width="196" height="14" rx="2" fill="#FFFDF9" fill-opacity="0.88"/>
+  <rect x="88" y="218" width="112" height="14" rx="2" fill="#B85636"/>
+
+  <!-- Líneas de estructura -->
+  <line x1="88" y1="264" x2="300" y2="264" stroke="#426052" stroke-width="1"/>
+  <rect x="88" y="286" width="92" height="74" rx="3" stroke="#426052" stroke-width="1.2" fill="#1B3029"/>
+  <rect x="196" y="286" width="104" height="74" rx="3" stroke="#426052" stroke-width="1.2" fill="#1B3029"/>
+  <line x1="104" y1="312" x2="164" y2="312" stroke="#E8DFD2" stroke-width="1.5"/>
+  <line x1="104" y1="328" x2="148" y2="328" stroke="#426052" stroke-width="1.5"/>
+  <line x1="212" y1="312" x2="280" y2="312" stroke="#E8DFD2" stroke-width="1.5"/>
+  <line x1="212" y1="328" x2="262" y2="328" stroke="#B85636" stroke-width="1.5"/>
+
+  <!-- Bloque secundario superpuesto (Punto de Venta y Flujo Web) -->
+  <rect x="284" y="138" width="292" height="196" rx="4" fill="#FFFDF9" stroke="#D9D6CD" stroke-width="1.2"/>
+  <line x1="308" y1="178" x2="552" y2="178" stroke="#D9D6CD" stroke-width="1"/>
+  <text x="308" y="164" fill="#656B62" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.6">INTEGRACIÓN DE PROCESOS</text>
+
+  <!-- Indicadores geométricos limpios -->
+  <rect x="308" y="200" width="110" height="48" rx="3" fill="#F7F5EF" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="322" y1="218" x2="394" y2="218" stroke="#243D35" stroke-width="2"/>
+  <line x1="322" y1="232" x2="372" y2="232" stroke="#656B62" stroke-width="1.5"/>
+
+  <rect x="434" y="200" width="118" height="48" rx="3" fill="#F7F5EF" stroke="#D9D6CD" stroke-width="1"/>
+  <line x1="448" y1="218" x2="532" y2="218" stroke="#B85636" stroke-width="2"/>
+  <line x1="448" y1="232" x2="504" y2="232" stroke="#656B62" stroke-width="1.5"/>
+
+  <!-- Trazado editorial de conexión -->
+  <path d="M308 286 H430 L452 270 H552" stroke="#243D35" stroke-width="1.5"/>
+  <rect x="308" y="281" width="10" height="10" rx="2" fill="#B85636"/>
+  <rect x="542" y="265" width="10" height="10" rx="2" fill="#243D35"/>
+
+  <!-- Bloque inferior Terracota (Asistencia / Continuidad) -->
+  <rect x="356" y="360" width="220" height="72" rx="4" fill="#B85636"/>
+  <text x="378" y="391" fill="#FFFDF9" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1.5">SOPORTE Y CONTINUIDAD</text>
+  <line x1="378" y1="408" x2="550" y2="408" stroke="#FFFDF9" stroke-opacity="0.55" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMPRESOFT PERU S.A.C. — Soluciones Tecnológicas Empresariales</title>
+  <meta name="description" content="EMPRESOFT PERU S.A.C. desarrolla software, sistemas ERP, sistemas POS, aplicaciones web, automatización de procesos y soporte técnico.">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("empresoft-theme") || "system";
+        var resolved = pref;
+        if (pref === "system") {
+          resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = resolved === "dark" ? "dark" : "light";
+        document.documentElement.dataset.themePreference = pref;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-mark" aria-label="EMPRESOFT PERU S.A.C. Inicio">
+        <span class="brand-mark__name">EMPRESOFT</span>
+        <span class="brand-mark__legal">PERU S.A.C.</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#inicio" class="nav-link">Inicio</a></li>
+          <li><a href="#nosotros" class="nav-link">Nosotros</a></li>
+          <li><a href="#soluciones" class="nav-link">Soluciones</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <div class="theme-switcher" role="group" aria-label="Selector de apariencia">
+            <button type="button" class="theme-btn" data-theme-option="light" aria-pressed="false" title="Tema claro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <span class="theme-btn__label">Claro</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-option="dark" aria-pressed="false" title="Tema oscuro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              <span class="theme-btn__label">Oscuro</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-option="system" aria-pressed="true" title="Apariencia del sistema">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+              </svg>
+              <span class="theme-btn__label">Sistema</span>
+            </button>
+          </div>
+
+          <a href="/asistencia" class="btn btn--primary btn--sm">Centro de asistencia</a>
+        </div>
+      </nav>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Abrir menú de navegación">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <ul class="mobile-nav-list">
+        <li><a href="#inicio" class="mobile-nav-link">Inicio</a></li>
+        <li><a href="#nosotros" class="mobile-nav-link">Nosotros</a></li>
+        <li><a href="#soluciones" class="mobile-nav-link">Soluciones</a></li>
+        <li><a href="/asistencia" class="mobile-nav-link">Centro de asistencia</a></li>
+      </ul>
+      <div class="mobile-drawer-footer">
+        <div class="theme-switcher" role="group" aria-label="Selector de apariencia móvil">
+          <button type="button" class="theme-btn" data-theme-option="light" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Claro</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-option="dark" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span>Oscuro</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-option="system" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>
+            <span>Sistema</span>
+          </button>
+        </div>
+        <a href="/asistencia" class="btn btn--primary btn--sm">Ir al centro de asistencia</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Principal -->
+    <section id="inicio" class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Ingeniería de software empresarial</span>
+          <h1 class="hero-title">La tecnología avanza. Tu negocio también.</h1>
+          <p class="hero-lead">
+            En EMPRESOFT PERU S.A.C. diseñamos y desarrollamos soluciones tecnológicas pensadas para ordenar, conectar y simplificar las operaciones diarias de tu empresa.
+          </p>
+          <div class="hero-actions">
+            <a href="#soluciones" class="btn btn--forest">Explorar soluciones</a>
+            <a href="/asistencia" class="btn btn--primary">Acceder al centro de asistencia</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <img src="/static/assets/hero-visual.svg" alt="Esquema editorial de arquitectura modular para sistemas ERP, punto de venta y continuidad operativa">
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Nosotros -->
+    <section id="nosotros" class="about-section">
+      <div class="container about-grid">
+        <div class="reveal">
+          <span class="eyebrow">Nosotros</span>
+          <h2 class="section-title">Software construido sobre la realidad operativa de cada organización.</h2>
+        </div>
+
+        <div class="about-content reveal">
+          <p class="about-lead">
+            EMPRESOFT PERU S.A.C. es una empresa dedicada al desarrollo de software, sistemas de gestión y soporte técnico especializado para entornos corporativos y comerciales.
+          </p>
+          <p class="about-text">
+            Nuestro enfoque combina arquitectura técnica ordenada, cercanía en el acompañamiento y herramientas diseñadas para reducir la fricción operativa en áreas administrativas, comerciales y de atención interna.
+          </p>
+
+          <div class="about-pillars">
+            <div>
+              <h3 class="pillar-title">Claridad operativa</h3>
+              <p class="pillar-desc">Sistemas estructurados para centralizar procesos, registros y flujos de trabajo sin complejidad innecesaria.</p>
+            </div>
+            <div>
+              <h3 class="pillar-title">Acompañamiento continuo</h3>
+              <p class="pillar-desc">Atención directa para la resolución de incidencias técnicas y consultas administrativas del equipo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Soluciones -->
+    <section id="soluciones" class="solutions-section">
+      <div class="container">
+        <div class="solutions-header reveal">
+          <div>
+            <span class="eyebrow eyebrow--light">Soluciones</span>
+            <h2 class="section-title">Capacidades tecnológicas para la gestión integral.</h2>
+          </div>
+          <p class="solutions-intro">
+            Cinco líneas de servicio orientadas a integrar la operación administrativa, el punto de venta, los canales digitales y la continuidad técnica.
+          </p>
+        </div>
+
+        <ol class="solutions-list">
+          <li class="solution-item reveal">
+            <span class="solution-number">01.</span>
+            <span class="solution-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1"/>
+                <rect x="13" y="3" width="8" height="8" rx="1"/>
+                <rect x="3" y="13" width="8" height="8" rx="1"/>
+                <path d="M13 17h8M17 13v8"/>
+              </svg>
+            </span>
+            <h3 class="solution-name">Sistemas ERP</h3>
+            <p class="solution-desc">Plataformas integradas para coordinar inventarios, compras, facturación, finanzas y control administrativo en un entorno unificado.</p>
+          </li>
+
+          <li class="solution-item reveal">
+            <span class="solution-number">02.</span>
+            <span class="solution-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="12" rx="1.5"/>
+                <path d="M7 20h10M12 16v4M7 9h4M7 12h7"/>
+              </svg>
+            </span>
+            <h3 class="solution-name">Sistemas de punto de venta POS</h3>
+            <p class="solution-desc">Herramientas ágiles para el registro de ventas en caja, emisión de comprobantes, control de turnos y seguimiento comercial.</p>
+          </li>
+
+          <li class="solution-item reveal">
+            <span class="solution-number">03.</span>
+            <span class="solution-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="1.5"/>
+                <path d="M3 9h18M9 14l-2 2 2 2M15 14l2 2-2 2"/>
+              </svg>
+            </span>
+            <h3 class="solution-name">Desarrollo de aplicaciones web</h3>
+            <p class="solution-desc">Aplicaciones a medida accesibles desde navegador para portales internos, gestión documental y servicios empresariales.</p>
+          </li>
+
+          <li class="solution-item reveal">
+            <span class="solution-number">04.</span>
+            <span class="solution-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h11M15 7l-3-3M15 7l-3 3M20 17H9M9 17l3-3M9 17l3 3"/>
+              </svg>
+            </span>
+            <h3 class="solution-name">Automatización de procesos</h3>
+            <p class="solution-desc">Estandarización de tareas repetitivas, validaciones e integraciones entre sistemas para reducir errores manuales y tiempos de espera.</p>
+          </li>
+
+          <li class="solution-item reveal">
+            <span class="solution-number">05.</span>
+            <span class="solution-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </span>
+            <h3 class="solution-name">Soporte técnico</h3>
+            <p class="solution-desc">Atención estructurada para diagnóstico de incidencias, continuidad operativa de sistemas ERP y POS y respaldo a usuarios.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Sección Centro de Asistencia -->
+    <section id="centro-asistencia" class="support-section">
+      <div class="container">
+        <div class="support-header reveal">
+          <span class="eyebrow">Centro de asistencia empresarial</span>
+          <h2 class="section-title">La ayuda que necesitas, cuando la necesitas.</h2>
+          <p>
+            Accede directamente al asistente especializado según el tipo de consulta que necesites resolver dentro de la organización.
+          </p>
+        </div>
+
+        <div class="assistants-split">
+          <article class="assistant-panel reveal">
+            <div>
+              <div class="assistant-panel__top">
+                <div>
+                  <p class="assistant-panel__area">Recursos Humanos</p>
+                  <h3 class="assistant-panel__name">Empresoft RH</h3>
+                </div>
+                <span class="assistant-panel__icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+              </div>
+
+              <ul class="assistant-topics">
+                <li>Permisos laborales</li>
+                <li>Vacaciones</li>
+                <li>Asistencia</li>
+                <li>Constancias</li>
+                <li>Orientación administrativa</li>
+              </ul>
+            </div>
+
+            <a href="/asistencia?agent=agente1" class="btn btn--forest">Consultar con Empresoft RH</a>
+          </article>
+
+          <article class="assistant-panel assistant-panel--featured reveal">
+            <div>
+              <div class="assistant-panel__top">
+                <div>
+                  <p class="assistant-panel__area">Soporte Técnico</p>
+                  <h3 class="assistant-panel__name">Empresoft Support</h3>
+                </div>
+                <span class="assistant-panel__icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8M12 17v4M7 8l3 2.5L7 13M12 13h4"/>
+                  </svg>
+                </span>
+              </div>
+
+              <ul class="assistant-topics">
+                <li>Sistemas ERP, POS y aplicaciones web</li>
+                <li>Seguimiento de incidencias técnicas</li>
+                <li>Productos tecnológicos y precios</li>
+                <li>Disponibilidad e inventario</li>
+              </ul>
+            </div>
+
+            <a href="/asistencia?agent=agente2" class="btn btn--primary">Consultar con Empresoft Support</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">EMPRESOFT PERU S.A.C.</p>
+          <p class="footer-desc">
+            Desarrollo de software empresarial, sistemas ERP, punto de venta POS, aplicaciones web, automatización de procesos y soporte técnico.
+          </p>
+        </div>
+
+        <ul class="footer-nav" aria-label="Navegación de pie de página">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#nosotros">Nosotros</a></li>
+          <li><a href="#soluciones">Soluciones</a></li>
+          <li><a href="/asistencia">Centro de asistencia</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-bottom">
+        <span>EMPRESOFT PERU S.A.C.</span>
+        <span>El centro de asistencia es un prototipo académico integrado con Microsoft Foundry.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

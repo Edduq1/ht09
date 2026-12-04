@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Asistencia Empresarial — EMPRESOFT PERU S.A.C.</title>
+  <meta name="description" content="Centro de asistencia empresarial de EMPRESOFT PERU S.A.C. para consultas de Recursos Humanos y Soporte Técnico.">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("empresoft-theme") || "system";
+        var resolved = pref;
+        if (pref === "system") {
+          resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = resolved === "dark" ? "dark" : "light";
+        document.documentElement.dataset.themePreference = pref;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="chat-page">
+  <!-- Zona 1: Encabezado -->
+  <header class="chat-header">
+    <div class="chat-header__left">
+      <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-expanded="false" aria-controls="chatSidebar" aria-label="Mostrar panel de asistentes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+
+      <a href="/" class="brand-mark" aria-label="EMPRESOFT PERU S.A.C. Inicio">
+        <span class="brand-mark__name">EMPRESOFT</span>
+        <span class="brand-mark__legal">PERU S.A.C.</span>
+      </a>
+
+      <span class="chat-header__divider" aria-hidden="true"></span>
+      <span class="chat-header__title">Centro de asistencia empresarial</span>
+    </div>
+
+    <div class="chat-header__actions">
+      <div class="theme-switcher" role="group" aria-label="Selector de apariencia">
+        <button type="button" class="theme-btn" data-theme-option="light" aria-pressed="false" title="Tema claro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span class="theme-btn__label">Claro</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="dark" aria-pressed="false" title="Tema oscuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="theme-btn__label">Oscuro</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme-option="system" aria-pressed="true" title="Apariencia del sistema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span class="theme-btn__label">Sistema</span>
+        </button>
+      </div>
+
+      <a href="/" class="btn btn--secondary btn--sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Volver al inicio</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="chat-layout">
+    <!-- Zona 2: Panel lateral (Verde Bosque) -->
+    <aside class="chat-sidebar" id="chatSidebar" aria-label="Selección de asistente e historial de conversaciones">
+      <div>
+        <p class="sidebar-label">Asistentes disponibles</p>
+        <div class="agent-selector-list" id="agentSelectorList" role="tablist" aria-label="Asistentes empresariales">
+          <button type="button" class="agent-option is-active" data-agent-id="agente1" role="tab" aria-selected="true">
+            <span class="agent-option__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </span>
+            <span class="agent-option__meta">
+              <span class="agent-option__name">Empresoft RH</span>
+              <span class="agent-option__area">Recursos Humanos</span>
+            </span>
+          </button>
+
+          <button type="button" class="agent-option" data-agent-id="agente2" role="tab" aria-selected="false">
+            <span class="agent-option__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4M7 8l3 2.5L7 13M12 13h4"/>
+              </svg>
+            </span>
+            <span class="agent-option__meta">
+              <span class="agent-option__name">Empresoft Support</span>
+              <span class="agent-option__area">Soporte Técnico</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="new-chat-btn" id="newChatBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Nueva conversación</span>
+      </button>
+
+      <div class="sidebar-history">
+        <p class="sidebar-label">Historial de conversaciones</p>
+        <div class="history-list" id="historyList"></div>
+        <p class="history-empty" id="historyEmpty">Aún no tienes conversaciones guardadas.</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-note">
+          Prototipo académico conectado a Microsoft Foundry con historial persistente en SQLite para tu sesión actual.
+        </p>
+        <button type="button" class="session-end-btn" id="endSessionBtn">
+          Finalizar sesión local
+        </button>
+      </div>
+    </aside>
+
+    <!-- Zona 3: Área de conversación -->
+    <main class="chat-main">
+      <div class="agent-banner">
+        <div class="agent-banner__info">
+          <span class="agent-banner__area" id="activeAgentArea">Recursos Humanos</span>
+          <h1 class="agent-banner__name" id="activeAgentName">Empresoft RH</h1>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages" aria-live="polite">
+        <!-- Se renderiza dinámicamente desde app.js -->
+      </div>
+
+      <div class="chat-error" id="chatError" role="alert" hidden>
+        <span id="chatErrorText"></span>
+        <button type="button" class="btn btn--secondary btn--sm" id="dismissErrorBtn">Cerrar</button>
+      </div>
+
+      <div class="chat-composer-wrap">
+        <form class="chat-form" id="chatForm" novalidate>
+          <div class="composer-box">
+            <label for="messageInput" class="sr-only">Escribe tu consulta</label>
+            <textarea
+              id="messageInput"
+              class="chat-textarea"
+              rows="1"
+              maxlength="4000"
+              placeholder="Escribe tu consulta para el asistente seleccionado..."
+            ></textarea>
+            <button type="submit" class="btn btn--primary btn--sm" id="sendBtn">
+              <span>Enviar</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="composer-footer">
+            <span>Enter para enviar. Shift + Enter para salto de línea.</span>
+            <span class="char-counter" id="charCounter">0 / 4000</span>
+          </div>
+          <div class="composer-footer">
+            <span>Aviso de confidencialidad: evita ingresar contraseñas, claves privadas o datos sensibles no requeridos.</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
