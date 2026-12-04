@@ -139,6 +139,9 @@ def _get_int_env(name: str, default: int) -> int:
 RATE_LIMIT_PER_MINUTE = _get_int_env("RATE_LIMIT_PER_MINUTE", 12)
 RATE_LIMIT_PER_HOUR = _get_int_env("RATE_LIMIT_PER_HOUR", 60)
 MAX_QUERIES_PER_SESSION = _get_int_env("MAX_QUERIES_PER_SESSION", 40)
+GLOBAL_RATE_LIMIT_PER_MINUTE = _get_int_env("GLOBAL_RATE_LIMIT_PER_MINUTE", 30)
+GLOBAL_RATE_LIMIT_PER_HOUR = _get_int_env("GLOBAL_RATE_LIMIT_PER_HOUR", 200)
+GLOBAL_RATE_LIMIT_PER_DAY = _get_int_env("GLOBAL_RATE_LIMIT_PER_DAY", 500)
 LOGIN_MAX_ATTEMPTS_15M = 10
 
 
@@ -147,7 +150,12 @@ def _get_demo_access_code() -> str:
 
 
 def _is_demo_auth_enabled() -> bool:
-    return bool(_get_demo_access_code()) or IS_PRODUCTION
+    flag = (os.environ.get("DEMO_AUTH_ENABLED") or "").strip().lower()
+    if flag in {"false", "0", "no", "off"}:
+        return False
+    if flag in {"true", "1", "yes", "on"}:
+        return True
+    return bool(_get_demo_access_code())
 
 
 def _get_client_ip() -> str:
@@ -178,11 +186,17 @@ def _check_chat_rate_limit(sid: str) -> Optional[str]:
     if not _consume_window_limit(f"chat:min:ip:{ip}", RATE_LIMIT_PER_MINUTE * 2, 60):
         return "Se detectaron demasiadas consultas desde esta conexion. Espera un minuto."
     if not _consume_window_limit(f"chat:hr:sid:{sid}", RATE_LIMIT_PER_HOUR, 3600):
-        return "Has alcanzado el limite horario de consultas de demostracion."
+        return "Has alcanzado el limite horario de consultas."
+    if not _consume_window_limit("chat:global:min", GLOBAL_RATE_LIMIT_PER_MINUTE, 60):
+        return "El servicio esta recibiendo muchas consultas en este momento. Intenta en un minuto."
+    if not _consume_window_limit("chat:global:hr", GLOBAL_RATE_LIMIT_PER_HOUR, 3600):
+        return "Se alcanzo el limite global horario de consultas. Intenta mas tarde."
+    if not _consume_window_limit("chat:global:day", GLOBAL_RATE_LIMIT_PER_DAY, 86400):
+        return "Se alcanzo el limite global diario de consultas de demostracion."
     with _rate_limit_guard:
         count = _session_query_counts.get(sid, 0)
         if count >= MAX_QUERIES_PER_SESSION:
-            return "Has alcanzado el limite de consultas permitido para esta sesion de demostracion."
+            return "Has alcanzado el limite de consultas permitido para esta sesion."
         _session_query_counts[sid] = count + 1
     return None
 
